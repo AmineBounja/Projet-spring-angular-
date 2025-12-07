@@ -1,0 +1,93 @@
+<div class="products-container">
+  <header class="header">
+    <div class="header-content">
+      <h1>🛒 SportShop</h1>
+      <div class="user-info">
+        <span>Bonjour, {{ currentUser?.firstName }}</span>
+        <button (click)="logout()" class="btn-logout">Déconnexion</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="main-content">
+    <aside class="sidebar">
+      <div class="search-box">
+        <input 
+          type="text" 
+          [(ngModel)]="searchTerm"
+          (input)="onSearch()"
+          placeholder="Rechercher..."
+          class="search-input">
+      </div>
+
+      <div class="categories">
+        <h3>Catégories</h3>
+        <button 
+          (click)="selectCategory(null)"
+          [class.active]="selectedCategoryId === null"
+          class="category-btn">
+          Tous les produits
+        </button>
+        <button 
+          *ngFor="let category of categories"
+          (click)="selectCategory(category.id)"
+          [class.active]="selectedCategoryId === category.id"
+          class="category-btn">
+          {{ category.icon }} {{ category.name }}
+        </button>
+      </div>
+    </aside>
+
+    <main class="products-section">
+      <div class="products-header">
+        <h2>{{ getTitle() }}</h2>
+        <p class="results-count">{{ totalElements }} produits trouvés</p>
+      </div>
+
+      <div *ngIf="loading" class="loading">Chargement...</div>
+
+      <div class="products-grid" *ngIf="!loading">
+        <div *ngFor="let product of products" class="product-card">
+          <div class="product-image">
+            <img [src]="product.imageUrl || 'https://via.placeholder.com/300'" 
+                 [alt]="product.name">
+            <span *ngIf="product.stock < 5 && product.stock > 0" class="badge low-stock">
+              Stock faible
+            </span>
+            <span *ngIf="product.stock === 0" class="badge out-of-stock">
+              Rupture
+            </span>
+          </div>
+          <div class="product-info">
+            <h3>{{ product.name }}</h3>
+            <p class="product-description">{{ product.description }}</p>
+            <div class="product-footer">
+              <span class="price">{{ product.price }}€</span>
+              <button 
+                [disabled]="product.stock === 0"
+                class="btn-add-cart">
+                {{ product.stock === 0 ? 'Indisponible' : 'Ajouter' }}
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="pagination" *ngIf="totalPages > 1">
+        <button 
+          (click)="changePage(currentPage - 1)"
+          [disabled]="currentPage === 0"
+          class="btn-page">
+          Précédent
+        </button>
+        <span class="page-info">Page {{ currentPage + 1 }} / {{ totalPages }}</span>
+        <button 
+          (click)="changePage(currentPage + 1)"
+          [disabled]="currentPage >= totalPages - 1"
+          class="btn-page">
+          Suivant
+        </button>
+      </div>
+    </main>
+  </div>
+</div>
